@@ -88,7 +88,7 @@ def test_api_key(api_key: str) -> tuple[bool, str]:
         return False, "Please enter a non-placeholder ADAPTION_API_KEY (e.g., pt_live_...)."
 
     try:
-        client = Adaption(api_key=cleaned_key)
+        client = Adaption(api_key=cleaned_key, timeout=180.0)
         response = client.responses.create(
             model=MODEL_NAME,
             instructions="Reply with exactly OK.",
@@ -126,7 +126,7 @@ VERDICT TAXONOMY (use these exact labels):
 3. "Hallucinated / Contradicted": The claim directly contradicts numbers, limits, headers, dates, rules, or facts stated in the Trusted Source Text, or fabricates specific rules/metrics as if from the source.
 
 OUTPUT FORMAT:
-Return ONLY a valid JSON object (no surrounding markdown prose) with this exact schema:
+Return ONLY a valid JSON object (no surrounding markdown prose) with this exact schema. Keep each claim's explanation concise (1 sentence max) and keep evidence quotes brief and verbatim so responses return quickly:
 {{
   "grounding_score": <integer from 0 to 100 representing percentage of claims fully supported>,
   "summary": "<concise 1-2 sentence overall audit verdict>",
@@ -134,8 +134,8 @@ Return ONLY a valid JSON object (no surrounding markdown prose) with this exact 
     {{
       "claim": "<specific claim or sentence extracted from AI Response to Audit>",
       "verdict": "Supported" | "Unverified / Extrapolated" | "Hallucinated / Contradicted",
-      "evidence_quote": "<exact verbatim quote from Trusted Source Text, or 'No supporting evidence found in Trusted Source Text.'>",
-      "explanation": "<short, precise explanation comparing the claim to the source>"
+      "evidence_quote": "<short verbatim quote from Trusted Source Text, or 'No supporting evidence found in Trusted Source Text.'>",
+      "explanation": "<concise 1 sentence max comparing the claim to the source>"
     }}
   ],
   "verified_rewrite": "<rewritten response containing ONLY claims strictly grounded in the Trusted Source Text>"
@@ -246,7 +246,7 @@ def run_hallucination_audit(
         audit_mode=audit_mode,
     )
 
-    client = Adaption(api_key=cleaned_key)
+    client = Adaption(api_key=cleaned_key, timeout=180.0)
     response = client.responses.create(
         model=MODEL_NAME,
         instructions=system_instructions,

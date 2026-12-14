@@ -645,7 +645,7 @@ def _render_pipeline_tab() -> None:
         st.code(
             """from adaption import Adaption
 
-client = Adaption(api_key=api_key)
+client = Adaption(api_key=api_key, timeout=180.0)
 response = client.responses.create(
     model="qwen3.5-397b",
     instructions=system_instructions,
