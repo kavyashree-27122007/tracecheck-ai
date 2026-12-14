@@ -1,0 +1,4 @@
+adaption>=0.16.0
+streamlit
+python-dotenv
+pypdf
